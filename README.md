@@ -10,9 +10,14 @@ Firmware QMK personalizzato per **Keychron V1** (SKU `V1-D3`, USB `3434:0311`, t
   - `Fn + I` → `ì` / `Ì`
   - `Fn + O` → `ò` / `Ò`
   - `Fn + U` → `ù` / `Ù`
+  - `Fn + 5` → `€`
+  - `Fn + 0` → `°`
   - Le maiuscole funzionano con Left o Right `Shift` in qualsiasi ordine (`Shift + Fn + vocale` o `Fn + Shift + vocale`) e con `Caps Lock`.
 - **Navigazione:** `Fn + Home` → `End` (`KC_END`).
-- **Caps Lock LED:** rosso `(255, 0, 0)` gestito in `keymap.c` (`rgb_matrix_indicators_advanced_user`) senza modificare il core di `qmk_firmware`.
+- **Indicatori LED:**
+  - Caps Lock LED rosso `(255, 0, 0)` gestito in `keymap.c` (`rgb_matrix_indicators_advanced_user`) senza modificare il core di `qmk_firmware`.
+  - Mappa visiva `Fn`: tenendo premuto `Fn`, tutti i tasti mappati sul layer si illuminano di rosso.
+  - Default di fabbrica: bianco neutro fisso (`RGB_MATRIX_SOLID_COLOR`, `HUE = 0`, `SAT = 96`).
 - **Manopola (Encoder):** Volume Giù/Su + Mute; con `Fn`: Luminosità RGB Giù/Su.
 - **LED RGB (salvati in EEPROM):** `Fn + Q` / `Fn + Z` (effetto), `Fn + F` / `Fn + R` (saturazione: `Fn + F` fino a zero per bianco puro), `Fn + W` / `Fn + S` o `Fn + manopola` (luminosità), `Fn + Tab` (on/off).
 - **Switch fisico Mac/Win:** entrambi i lati usano lo stesso layout Linux (struttura a 4 layer mantenuta per `VIA_ENABLE = yes` / Keychron Launcher e futura modalità Windows).

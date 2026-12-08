@@ -41,7 +41,9 @@ enum custom_keycodes {
     CK_EAC,              // é / É
     CK_IGR,              // ì / Ì
     CK_OGR,              // ò / Ò
-    CK_UGR               // ù / Ù
+    CK_UGR,              // ù / Ù
+    CK_EUR,              // €
+    CK_DEG               // °
 };
 
 /*
@@ -58,7 +60,7 @@ enum custom_keycodes {
 
 #define LINUX_FN_LAYER LAYOUT_ansi_82( \
     _______,  KC_BRID,  KC_BRIU,  KC_TASK,  KC_FLXP,  RM_VALD,  RM_VALU,  KC_MPRV,  KC_MPLY,  KC_MNXT,  KC_MUTE,  KC_VOLD,      KC_VOLU,  _______,            _______, \
-    _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,  _______,      _______,  _______,            _______, \
+    _______,  _______,  _______,  _______,  _______,  CK_EUR,   _______,  _______,  _______,  _______,  CK_DEG,   _______,      _______,  _______,            _______, \
     RM_TOGG,  RM_NEXT,  RM_VALU,  CK_EGR,   RM_SATU,  RM_SPDU,  _______,  CK_UGR,   CK_IGR,   CK_OGR,   _______,  CK_EAC,       _______,  _______,            _______, \
     _______,  CK_AGR,   RM_VALD,  RM_HUED,  RM_SATD,  RM_SPDD,  _______,  _______,  _______,  _______,  _______,  _______,                _______,            KC_END,  \
     _______,            RM_PREV,  _______,  _______,  _______,  _______,  NK_TOGG,  _______,  _______,  _______,  _______,                _______,  _______,           \
@@ -83,9 +85,9 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 // clang-format on
 
 static void send_compose_accent(uint16_t accent_kc, uint16_t letter_kc) {
-    uint8_t mods     = get_mods();
-    uint8_t osm      = get_oneshot_mods();
-    bool    shifted  = ((mods | osm) & MOD_MASK_SHIFT) != 0;
+    uint8_t mods    = get_mods();
+    uint8_t osm     = get_oneshot_mods();
+    bool    shifted = ((mods | osm) & MOD_MASK_SHIFT) != 0;
 
     /* Temporarily clear modifiers so KC_GRV/KC_QUOT are never shifted into ~ or " */
     clear_mods();
@@ -104,6 +106,21 @@ static void send_compose_accent(uint16_t accent_kc, uint16_t letter_kc) {
     } else {
         tap_code(letter_kc);
     }
+
+    set_mods(mods);
+    send_keyboard_report();
+}
+
+static void send_compose_symbol(uint16_t first_kc, uint16_t second_kc) {
+    uint8_t mods = get_mods();
+
+    clear_mods();
+    clear_oneshot_mods();
+    send_keyboard_report();
+
+    tap_code(COMPOSE_KEY);
+    tap_code(first_kc);
+    tap_code(second_kc);
 
     set_mods(mods);
     send_keyboard_report();
@@ -133,6 +150,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case CK_UGR:
             send_compose_accent(KC_GRV, KC_U);
             return false;
+        case CK_EUR:
+            send_compose_symbol(KC_EQL, KC_E);
+            return false;
+        case CK_DEG:
+            send_compose_symbol(KC_O, KC_O);
+            return false;
         default:
             return true;
     }
@@ -145,7 +168,24 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     } else if (!rgb_matrix_get_flags()) {
         RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LOCK_LED_INDEX, 0, 0, 0);
     }
-    /* Return false to prevent v1.c from overwriting the red indicator with white */
+
+    /* Highlight all active keys on the Fn layer in red while Fn is held */
+    uint8_t layer = get_highest_layer(layer_state);
+    if (layer == MAC_FN || layer == WIN_FN) {
+        for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
+            for (uint8_t col = 0; col < MATRIX_COLS; ++col) {
+                uint8_t index = g_led_config.matrix_co[row][col];
+                if (index != NO_LED) {
+                    uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
+                    if (kc > KC_TRNS) {
+                        RGB_MATRIX_INDICATOR_SET_COLOR(index, 255, 0, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    /* Return false to prevent v1.c from overwriting the red Caps Lock indicator with white */
     return false;
 }
 #endif
