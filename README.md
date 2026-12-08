@@ -16,7 +16,13 @@ Firmware QMK personalizzato per **Keychron V1** (SKU `V1-D3`, USB `3434:0311`, t
 - **Navigazione:** `Fn + Home` → `End` (`KC_END`).
 - **Indicatori LED:**
   - Caps Lock LED rosso `(255, 0, 0)` gestito in `keymap.c` (`rgb_matrix_indicators_advanced_user`) senza modificare il core di `qmk_firmware`.
-  - Mappa visiva `Fn`: tenendo premuto `Fn`, tutti i tasti mappati sul layer si illuminano di rosso.
+  - Mappa visiva `Fn` con color coding per categoria (tenendo premuto `Fn`):
+    - **Rosso:** accenti e simboli italiani (`A E [ I O U 5 0`)
+    - **Viola:** controlli RGB (`Tab Q W R T S D F G Z F5 F6`)
+    - **Verde:** media e volume (`F7–F12`)
+    - **Ciano:** controlli sistema/schermo (`F1–F4 N`)
+    - **Ambra:** navigazione (`Home → End`)
+    - **Blu:** eventuali altri tasti aggiunti via VIA/Launcher
   - Default di fabbrica: bianco neutro fisso (`RGB_MATRIX_SOLID_COLOR`, `HUE = 0`, `SAT = 96`).
 - **Manopola (Encoder):** Volume Giù/Su + Mute; con `Fn`: Luminosità RGB Giù/Su.
 - **LED RGB (salvati in EEPROM):** `Fn + Q` / `Fn + Z` (effetto), `Fn + F` / `Fn + R` (saturazione: `Fn + F` fino a zero per bianco puro), `Fn + W` / `Fn + S` o `Fn + manopola` (luminosità), `Fn + Tab` (on/off).

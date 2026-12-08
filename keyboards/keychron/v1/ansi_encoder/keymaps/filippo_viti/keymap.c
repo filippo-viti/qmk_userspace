@@ -162,6 +162,66 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 #if defined(RGB_MATRIX_ENABLE) && defined(CAPS_LOCK_LED_INDEX)
+static void set_fn_led_by_category(uint8_t index, uint16_t kc, uint8_t led_min, uint8_t led_max) {
+    switch (kc) {
+        /* Italian accents & symbols: Red */
+        case CK_AGR:
+        case CK_EGR:
+        case CK_EAC:
+        case CK_IGR:
+        case CK_OGR:
+        case CK_UGR:
+        case CK_EUR:
+        case CK_DEG:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 255, 0, 0);
+            break;
+
+        /* RGB Matrix controls: Purple */
+        case RM_TOGG:
+        case RM_NEXT:
+        case RM_PREV:
+        case RM_VALU:
+        case RM_VALD:
+        case RM_HUEU:
+        case RM_HUED:
+        case RM_SATU:
+        case RM_SATD:
+        case RM_SPDU:
+        case RM_SPDD:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 180, 0, 255);
+            break;
+
+        /* Media & Audio controls: Green */
+        case KC_MPRV:
+        case KC_MPLY:
+        case KC_MNXT:
+        case KC_MUTE:
+        case KC_VOLD:
+        case KC_VOLU:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 0, 220, 60);
+            break;
+
+        /* System & Display controls: Cyan */
+        case KC_BRID:
+        case KC_BRIU:
+        case KC_TASK:
+        case KC_FLXP:
+        case NK_TOGG:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 0, 180, 255);
+            break;
+
+        /* Navigation: Amber */
+        case KC_END:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 255, 160, 0);
+            break;
+
+        /* Any other key (e.g. remapped live via VIA): Blue */
+        default:
+            RGB_MATRIX_INDICATOR_SET_COLOR(index, 0, 80, 255);
+            break;
+    }
+}
+
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (host_keyboard_led_state().caps_lock) {
         RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LOCK_LED_INDEX, 255, 0, 0);
@@ -169,7 +229,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LOCK_LED_INDEX, 0, 0, 0);
     }
 
-    /* Highlight all active keys on the Fn layer in red while Fn is held */
+    /* Color-coded visual map of active Fn-layer keys while Fn is held */
     uint8_t layer = get_highest_layer(layer_state);
     if (layer == MAC_FN || layer == WIN_FN) {
         for (uint8_t row = 0; row < MATRIX_ROWS; ++row) {
@@ -178,7 +238,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
                 if (index != NO_LED) {
                     uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
                     if (kc > KC_TRNS) {
-                        RGB_MATRIX_INDICATOR_SET_COLOR(index, 255, 0, 0);
+                        set_fn_led_by_category(index, kc, led_min, led_max);
                     }
                 }
             }
